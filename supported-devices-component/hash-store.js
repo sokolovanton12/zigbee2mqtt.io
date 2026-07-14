@@ -2,17 +2,34 @@ export default {
     arrayKeys: [],
 
     parseHash() {
+        const decode = (value) => {
+            try {
+                return decodeURIComponent(value);
+            } catch {
+                return null;
+            }
+        };
+
         const entries = location.hash
             .substr(1)
             .split('&')
-            .map((pairs) => pairs.split('='))
-            .map(([k, v]) => {
+            .map((pair) => {
+                const separator = pair.indexOf('=');
+                if (separator <= 0) return null;
+
+                const k = pair.slice(0, separator);
+                const rawValue = pair.slice(separator + 1);
+                if (rawValue.length > 1000) return null;
+
                 if (this.arrayKeys.includes(k)) {
-                    return [k, v.split(',').map((val) => decodeURIComponent(val))];
+                    const values = rawValue.split(',').map(decode);
+                    return values.includes(null) ? null : [k, values];
                 } else {
-                    return [k, decodeURIComponent(v)];
+                    const value = decode(rawValue);
+                    return value === null ? null : [k, value];
                 }
             })
+            .filter((entry) => entry !== null)
             .filter(([k, v]) => k.length > 0 && v.length > 0);
         return Object.fromEntries(entries);
     },
