@@ -204,7 +204,13 @@ ${groupProperties(definition.properties, newParents, definition.required, defini
 export default async function generate_settings() {
     console.log(`Generating settings`);
 
-    const schemaRsp = await fetch('https://github.com/Koenkk/zigbee2mqtt/raw/refs/heads/dev/lib/util/settings.schema.json');
+    const schemaUrl = 'https://github.com/Koenkk/zigbee2mqtt/raw/refs/heads/dev/lib/util/settings.schema.json';
+    const schemaRsp = await fetch(schemaUrl);
+
+    if (!schemaRsp.ok) {
+        throw new Error(`Failed to fetch settings schema from ${schemaUrl}: ${schemaRsp.status} ${schemaRsp.statusText}`);
+    }
+
     const schemaJson = await schemaRsp.json();
 
     const result = `---
