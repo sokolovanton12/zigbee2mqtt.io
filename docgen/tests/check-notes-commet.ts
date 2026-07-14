@@ -1,4 +1,5 @@
 import {promises as fsp} from 'fs';
+import {NOTES_BEGIN_MARKER, NOTES_END_MARKER, splitLines} from '../utils';
 import {docsDir, findDeviceFiles} from './utils';
 
 export async function checkDeviceNotesCommentLines() {
@@ -10,12 +11,12 @@ export async function checkDeviceNotesCommentLines() {
             const content = await fsp.readFile(file, 'utf-8');
             let notesBegin = 0;
             let notesEnd = 0;
-            const lines = content.split(/\n\r?/);
+            const lines = splitLines(content);
             for (let line of lines) {
-                if (line.startsWith('<!-- Notes BEGIN')) {
+                if (line.startsWith(NOTES_BEGIN_MARKER)) {
                     notesBegin++;
                 }
-                if (line.startsWith('<!-- Notes END')) {
+                if (line.startsWith(NOTES_END_MARKER)) {
                     notesEnd++;
                 }
             }

@@ -29,6 +29,21 @@ export async function downloadImage(url: string, path: string) {
     }
 }
 
+export async function makeSquare(imagePath: string) {
+    const info = await easyimage.info(imagePath);
+    if (info.height !== info.width) {
+        const size = Math.max(info.height, info.width);
+        await easyimage.execute('convert', [imagePath, '-resize', `${size}x${size}`, '-gravity', 'center', '-extent', `${size}x${size}`, imagePath]);
+    }
+}
+
+export async function normalizeMissingImage(imagePath: string) {
+    // Make square
+    await makeSquare(imagePath);
+    // Convert to png
+    return ensurePngWithoutBackground(imagePath);
+}
+
 export async function ensurePngWithoutBackground(imagePath: string) {
     if (path.parse(imagePath).ext !== '.png') {
         const imagePathPng = `${path.join(missingImagesPath, path.parse(imagePath).name)}.png`;
@@ -63,24 +78,7 @@ export async function downloadMissing() {
                 // Download
                 await downloadImage(image.url, imagePath);
 
-                // Make square
-                const info = await easyimage.info(imagePath);
-                if (info.height !== info.width) {
-                    const size = Math.max(info.height, info.width);
-                    await easyimage.execute('convert', [
-                        imagePath,
-                        '-resize',
-                        `${size}x${size}`,
-                        '-gravity',
-                        'center',
-                        '-extent',
-                        `${size}x${size}`,
-                        imagePath,
-                    ]);
-                }
-
-                // Convert to png
-                imagePath = await ensurePngWithoutBackground(imagePath);
+                imagePath = await normalizeMissingImage(imagePath);
             } catch (error) {
                 console.error(`Failed to handle '${imagePath}' (${error}), removing...`);
                 if (fs.existsSync(imagePath)) fs.rmSync(imagePath);
@@ -96,24 +94,7 @@ export async function prepareMissing() {
         let imagePath = path.join(missingImagesPath, file);
 
         try {
-            // Make square
-            const info = await easyimage.info(imagePath);
-            if (info.height !== info.width) {
-                const size = Math.max(info.height, info.width);
-                await easyimage.execute('convert', [
-                    imagePath,
-                    '-resize',
-                    `${size}x${size}`,
-                    '-gravity',
-                    'center',
-                    '-extent',
-                    `${size}x${size}`,
-                    imagePath,
-                ]);
-            }
-
-            // Convert to png
-            imagePath = await ensurePngWithoutBackground(imagePath);
+            imagePath = await normalizeMissingImage(imagePath);
         } catch (error) {
             console.error(`Failed to handle '${imagePath}' (${error}), removing...`);
             if (fs.existsSync(imagePath)) fs.rmSync(imagePath);

@@ -2,7 +2,7 @@
  * This script generates the supported devices page.
  */
 import {promises as fsp} from 'fs';
-import {generatePage, getAddedAt, getImage, normalizeModel, allDefinitions} from './utils';
+import {generatePage, getAddedAt, getImage, normalizeModel, resolveExposes, allDefinitions} from './utils';
 import {imageBaseDir} from './constants';
 import {resolveDeviceFile} from './generate_device';
 import {Definition} from 'zigbee-herdsman-converters';
@@ -46,7 +46,7 @@ export default async function generate_supportedDevices() {
             if (d.exposes == null) throw new Error('Exposes null');
             const exposes = Array.from(
                 new Set(
-                    (typeof d.exposes === 'function' ? d.exposes({isDummyDevice: true}, {}) : d.exposes)
+                    resolveExposes(d)
                         .map((e) => (e.name ? e.name : e.type))
                         .filter((e) => e !== 'linkquality' && e !== 'effect'),
                 ),
