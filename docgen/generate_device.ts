@@ -3,7 +3,7 @@
  */
 import * as path from 'path';
 import {promises as fsp} from 'fs';
-import {generatePage, getAddedAt, getImage, normalizeModel} from './utils';
+import {extractNotes, generatePage, getAddedAt, getImage, normalizeModel, resolveExposes} from './utils';
 import {generateExpose} from './device_page_exposes';
 import {generateOptions} from './device_page_options';
 import {devicesBaseDir, imageBaseDir, imageBaseUrl} from './constants';
@@ -16,7 +16,7 @@ export function resolveDeviceFile(model) {
 export default async function generateDevice(device) {
     const deviceFile = resolveDeviceFile(device.model);
     const image = await getImage(device, imageBaseDir, imageBaseUrl);
-    const exposes = typeof device.exposes === 'function' ? device.exposes({isDummyDevice: true}, {}) : device.exposes;
+    const exposes = resolveExposes(device);
     const exposesDescription = Array.from(new Set(exposes.map((e) => e.name ?? `${e.type} (${e.features.map((f) => f.name).join(', ')})`))).join(
         ', ',
     );
@@ -26,21 +26,8 @@ export default async function generateDevice(device) {
     try {
         const existingContent = await fsp.readFile(deviceFile, 'utf-8');
         addedAt = getAddedAt(existingContent);
-        const lines = existingContent.split(/\n\r?/);
-        // Read existing notes between ## Notes and <!-- Notes END
-        let isInNotes = false;
-        for (let line of lines) {
-            if (!isInNotes && line.startsWith('<!-- Notes BEGIN')) {
-                isInNotes = true;
-            } else if (isInNotes) {
-                if (line.startsWith('<!-- Notes END')) {
-                    break;
-                } else {
-                    notes += line + '\n';
-                }
-            }
-        }
-        notes = notes.trim();
+        // Read existing notes between the Notes BEGIN and Notes END comment lines
+        notes = extractNotes(existingContent);
     } catch (e) {
         console.log(`New Device ${device.vendor} ${device.model}`);
     }

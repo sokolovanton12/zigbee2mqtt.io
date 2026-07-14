@@ -53,6 +53,33 @@ export function getAddedAt(deviceContent: string) {
     return new Date().toISOString();
 }
 
+export const NOTES_BEGIN_MARKER = '<!-- Notes BEGIN';
+export const NOTES_END_MARKER = '<!-- Notes END';
+
+export function splitLines(content: string): string[] {
+    return content.split(/\n\r?/);
+}
+
+export function extractNotes(content: string): string {
+    let notes = '';
+    let isInNotes = false;
+    for (const line of splitLines(content)) {
+        if (!isInNotes && line.startsWith(NOTES_BEGIN_MARKER)) {
+            isInNotes = true;
+        } else if (isInNotes) {
+            if (line.startsWith(NOTES_END_MARKER)) {
+                break;
+            }
+            notes += line + '\n';
+        }
+    }
+    return notes.trim();
+}
+
+export function resolveExposes(definition, extraParams: Record<string, unknown> = {}) {
+    return typeof definition.exposes === 'function' ? definition.exposes({isDummyDevice: true, ...extraParams}, {}) : definition.exposes;
+}
+
 // For this site: all definitions are the definitions + whitelabels with fingerprint
 // Whitelabels that have a fingerprint will get a separate page and will not
 // appear as a whitelabel on the original device page

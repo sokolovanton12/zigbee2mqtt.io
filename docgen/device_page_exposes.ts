@@ -1,3 +1,5 @@
+import {resolveExposes} from './utils';
+
 const access = {
     STATE: 1,
     SET: 2,
@@ -12,7 +14,9 @@ export function generateExpose(definition) {
     return `
 ## Exposes
 
-${(typeof definition.exposes === 'function' ? definition.exposes({isDummyDevice: true, manufacturerName}, {}) : definition.exposes).map((e) => getExposeDocs(e, definition)).join('\n\n')}
+${resolveExposes(definition, {manufacturerName})
+    .map((e) => getExposeDocs(e, definition))
+    .join('\n\n')}
 `;
 }
 
