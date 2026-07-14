@@ -15,6 +15,7 @@
         "pretty:write": "prettier --write .",
         "pretty:check": "prettier --check .",
         "test": "ts-node docgen/tests/index.ts",
+        "test:unit": "ts-node docgen/tests/unit/index.ts",
         "prepare": "husky"
     },
     "author": "",
