@@ -12,9 +12,6 @@ const vendors = new Set();
 export default async function generate_supportedDevices() {
     console.log(`Generating supported-devices`);
 
-    try {
-    } catch (e) {}
-
     let definitions: (Definition & {isWhiteLabel?: boolean; whiteLabelOf?: Definition})[] = [...allDefinitions];
 
     for (const definition of allDefinitions) {
@@ -57,7 +54,11 @@ export default async function generate_supportedDevices() {
                 const deviceContent = await fsp.readFile(resolveDeviceFile(baseModel), 'utf-8');
                 addedAt = getAddedAt(deviceContent);
             } catch (e) {
-                console.warn(`Could not read addedAt from ${baseModel}`, e.message);
+                if (e.code === 'ENOENT') {
+                    console.warn(`Could not read addedAt from ${baseModel}: device page does not exist yet`);
+                } else {
+                    throw new Error(`Failed to read addedAt from '${baseModel}': ${e.message}`);
+                }
             }
 
             vendors.add(d.vendor);

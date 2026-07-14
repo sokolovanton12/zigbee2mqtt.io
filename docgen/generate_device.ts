@@ -42,7 +42,11 @@ export default async function generateDevice(device) {
         }
         notes = notes.trim();
     } catch (e) {
-        console.log(`New Device ${device.vendor} ${device.model}`);
+        if (e.code === 'ENOENT') {
+            console.log(`New Device ${device.vendor} ${device.model}`);
+        } else {
+            throw new Error(`Failed to read existing device page '${deviceFile}': ${e.message}`);
+        }
     }
 
     const content = `---

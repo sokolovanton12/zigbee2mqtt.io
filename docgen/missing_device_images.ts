@@ -25,7 +25,7 @@ export async function getMissing(): Promise<{image: string; model: string; vendo
 export async function downloadImage(url: string, path: string) {
     execSync(`curl ${url} -o ${path}`);
     if (!fs.existsSync(path)) {
-        throw new Error('failed');
+        throw new Error(`Failed to download image from '${url}' to '${path}'`);
     }
 }
 
@@ -157,5 +157,8 @@ if (require.main === module) {
         } else {
             throw new Error(`Unsupported option ${arg}`);
         }
-    })();
+    })().catch((error) => {
+        console.error('missing_device_images failed:', error);
+        process.exit(1);
+    });
 }

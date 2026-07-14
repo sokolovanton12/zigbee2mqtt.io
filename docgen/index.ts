@@ -15,4 +15,7 @@ async function generateDevices() {
     await removeObsoleteDevices(allDefinitions);
     await Promise.all([generateDevices(), generate_supportedDevices(), generate_settings()]);
     console.log('Done');
-})();
+})().catch((error) => {
+    console.error('Docgen failed:', error);
+    process.exit(1);
+});
