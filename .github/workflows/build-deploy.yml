@@ -31,6 +31,9 @@ jobs:
               if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/dev'
               run: pnpm run build
 
+            - name: Run unit tests
+              run: pnpm run test:unit
+
             - name: Run tests
               run: pnpm run test
 
