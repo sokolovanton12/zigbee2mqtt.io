@@ -11,15 +11,7 @@ export function useFilter(filters, devicesFiltered) {
             }
 
             const {exposes, vendors, search} = filters.value;
-            // const sStr = search && search.toLowerCase();
-            let searchRxp = false;
-            if (search) {
-                try {
-                    searchRxp = new RegExp(search, 'i');
-                } catch (e) {
-                    // eslint-disable-next-line
-                }
-            }
+            const searchText = typeof search === 'string' ? search.slice(0, 100).toLocaleLowerCase() : '';
 
             const res = devices.filter((dev) => {
                 if (exposes && !exposes.every((exp) => dev.exposes.includes(exp))) {
@@ -28,7 +20,7 @@ export function useFilter(filters, devicesFiltered) {
                 if (vendors && !vendors.includes(dev.vendor)) {
                     return false;
                 }
-                if (searchRxp && !['model', 'vendor', 'description'].some((k) => searchRxp.test(dev[k]))) {
+                if (searchText && !['model', 'vendor', 'description'].some((k) => String(dev[k]).toLocaleLowerCase().includes(searchText))) {
                     return false;
                 }
                 return true;

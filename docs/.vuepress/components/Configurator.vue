@@ -48,6 +48,10 @@ function bestZigbeeChannel(wifiChannel: number) {
     }
 }
 
+function yamlString(value: unknown) {
+    return JSON.stringify(String(value));
+}
+
 export default defineComponent({
     name: 'Configurator',
     setup(props, ctx: SetupContext) {
@@ -124,10 +128,10 @@ export default defineComponent({
 version: 4
 mqtt:
     base_topic: zigbee2mqtt
-    server: ${mqttServer}
+    server: ${yamlString(mqttServer)}
 serial:
-    port: ${adapterPath}
-    adapter: ${adapterType}
+    port: ${yamlString(adapterPath)}
+    adapter: ${yamlString(adapterType)}
 advanced:
     channel: ${bestZigbeeChannel(wifiChannel)}
     network_key: GENERATE

@@ -20,20 +20,13 @@
       type='search'
       placeholder="Search"
       label="Search"
+      maxlength="100"
       clearable
     )
-      template(v-slot:append)
-          q-icon(name='info')
-          q-tooltip( :offset="[0, 15]" self="bottom middle" )
-            | RegEx support. E.g you can use
-            code  (wall|switch)
-            |  to search for wall OR switch.
 </template>
 
 <script>
-import QIcon from 'quasar/src/components/icon/QIcon';
 import QInput from 'quasar/src/components/input/QInput';
-import QTooltip from 'quasar/src/components/tooltip/QTooltip';
 import {defineComponent, ref, watch} from 'vue';
 import MultiSelect from '../components/multi-select.vue';
 import {exposes, vendors} from '../devices';
@@ -46,8 +39,6 @@ export default defineComponent({
     name: 'filters',
     components: {
         QInput,
-        QTooltip,
-        QIcon,
         MultiSelect,
     },
     props: ['modelValue'],

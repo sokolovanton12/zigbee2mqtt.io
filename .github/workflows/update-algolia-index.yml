@@ -13,7 +13,10 @@ concurrency:
 
 jobs:
     update-algolia-index:
+        if: github.event.workflow_run.conclusion == 'success'
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
         steps:
             # Try to workaround time gap between newly gh-pages deployment is available (cache cleared?)
             - name: Wait for deployment is published
@@ -65,7 +68,7 @@ jobs:
             - run: curl -sSL https://www.zigbee2mqtt.io/build.txt
 
             - name: Update algolia docsearch
-              uses: psi-4ward/algolia-docsearch-action@master
+              uses: psi-4ward/algolia-docsearch-action@6ef8b582e67c0904a17e7b4666e37855506c7c6e
               with:
                   algolia_application_id: K1BM3QYQ34
                   algolia_api_key: ${{ secrets.ALGOLIA_INDEX_APIKEY }}

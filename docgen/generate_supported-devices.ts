@@ -2,7 +2,7 @@
  * This script generates the supported devices page.
  */
 import {promises as fsp} from 'fs';
-import {generatePage, getAddedAt, getImage, normalizeModel, allDefinitions} from './utils';
+import {generatePage, getAddedAt, getImage, normalizeModel, allDefinitions, serializeForInlineScript} from './utils';
 import {imageBaseDir} from './constants';
 import {resolveDeviceFile} from './generate_device';
 import {Definition} from 'zigbee-herdsman-converters';
@@ -92,7 +92,7 @@ In case you own a Zigbee device which is NOT listed here, please see [How to sup
 
 <script>
 if (!__VUEPRESS_SSR__) {
-  window.ZIGBEE2MQTT_SUPPORTED_DEVICES = ${JSON.stringify(mappedDefinitions)};
+  window.ZIGBEE2MQTT_SUPPORTED_DEVICES = ${serializeForInlineScript(mappedDefinitions)};
 }
 </script>
 

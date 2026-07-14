@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as gis from 'async-g-i-s';
 import * as easyimage from 'easyimage';
-import {execSync} from 'child_process';
+import {execFileSync} from 'child_process';
 
 const missingImagesPath = path.join(__dirname, 'missing-device-images');
 
@@ -22,9 +22,34 @@ export async function getMissing(): Promise<{image: string; model: string; vendo
     return missing;
 }
 
-export async function downloadImage(url: string, path: string) {
-    execSync(`curl ${url} -o ${path}`);
-    if (!fs.existsSync(path)) {
+export async function downloadImage(url: string, outputPath: string) {
+    const imageUrl = new URL(url);
+    if (imageUrl.protocol !== 'http:' && imageUrl.protocol !== 'https:') {
+        throw new Error(`Unsupported image URL protocol '${imageUrl.protocol}'`);
+    }
+
+    execFileSync('curl', [
+        '--disable',
+        '--fail',
+        '--location',
+        '--silent',
+        '--show-error',
+        '--proto',
+        '=http,https',
+        '--proto-redir',
+        '=http,https',
+        '--connect-timeout',
+        '10',
+        '--max-time',
+        '60',
+        '--max-filesize',
+        '10485760',
+        '--output',
+        outputPath,
+        '--',
+        imageUrl.href,
+    ]);
+    if (!fs.existsSync(outputPath)) {
         throw new Error('failed');
     }
 }
@@ -36,7 +61,6 @@ export async function ensurePngWithoutBackground(imagePath: string) {
         fs.rmSync(imagePath);
         imagePath = imagePathPng;
     }
-    // execSync(`transparent-background --source ${imagePath} --dest ${path.parse(imagePath).dir}`);
     return imagePath;
 }
 

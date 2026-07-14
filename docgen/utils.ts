@@ -30,9 +30,18 @@ export async function generatePage(content, target) {
 }
 
 export function normalizeModel(model) {
-    const find = '[/| |:]';
+    const find = '[/\\\\| |:]';
     const re = new RegExp(find, 'g');
     return model.replace(re, '_');
+}
+
+export function serializeForInlineScript(value: unknown) {
+    return JSON.stringify(value)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
 }
 
 export async function getImage(definition, imageBaseDir, imageBaseUrl) {
